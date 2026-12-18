@@ -1,0 +1,6 @@
+{
+  "appId": "com.pyshic3d.app",
+  "appName": "Pyshic3D",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
