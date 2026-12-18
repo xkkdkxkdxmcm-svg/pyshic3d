@@ -17,21 +17,15 @@ jobs:
         shell: bash
         run: |
           set -e
-          echo "=== Mevcut repo yapısı ==="
-          find . -maxdepth 4 -not -path '*/.git*'
-
-          # Dağınık veya farklı yerdeki dosyaları kök dizine taşı
           for f in package.json capacitor.config.json index.html main.js; do
             if [ ! -f "$f" ]; then
               found=$(find . -maxdepth 4 -type f -name "$f" -not -path '*/.git*' -not -path './node_modules/*' | head -n 1 || true)
               if [ -n "$found" ]; then
-                echo "Taşınıyor: $found -> ./$f"
                 mv "$found" "./$f"
               fi
             fi
           done
 
-          # Workflow dosyasının doğru yerde olduğundan emin ol
           mkdir -p .github/workflows
           if [ ! -f ".github/workflows/build.yml" ]; then
             found_yml=$(find . -maxdepth 5 -type f -name "build.yml" -not -path '*/.git*' | head -n 1 || true)
@@ -40,9 +34,7 @@ jobs:
             fi
           fi
 
-          # package.json yoksa veya bozuksa otomatik oluştur
           if [ ! -s "package.json" ]; then
-            echo "package.json bulunamadı, otomatik oluşturuluyor..."
             cat <<'EOF' > package.json
           {
             "name": "pyshic3d",
@@ -67,9 +59,7 @@ jobs:
           EOF
           fi
 
-          # capacitor.config.json yoksa otomatik oluştur
           if [ ! -s "capacitor.config.json" ]; then
-            echo "capacitor.config.json bulunamadı, otomatik oluşturuluyor..."
             cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.pyshic3d.app",
@@ -80,9 +70,7 @@ jobs:
           EOF
           fi
 
-          # index.html yoksa otomatik oluştur
           if [ ! -s "index.html" ]; then
-            echo "index.html bulunamadı, otomatik oluşturuluyor..."
             cat <<'EOF' > index.html
           <!DOCTYPE html>
           <html lang="tr">
@@ -99,9 +87,7 @@ jobs:
           EOF
           fi
 
-          # main.js yoksa otomatik oluştur
           if [ ! -s "main.js" ]; then
-            echo "main.js bulunamadı, otomatik oluşturuluyor..."
             cat <<'EOF' > main.js
           import * as THREE from 'three';
           import * as CANNON from 'cannon-es';
@@ -154,11 +140,7 @@ jobs:
           EOF
           fi
 
-          # index.html içinde ./main.js veya src/main.js referansı varsa /main.js olarak düzelt
           sed -i 's|src="\.*/\?main\.js"|src="/main.js"|g; s|src="/src/main\.js"|src="/main.js"|g' index.html || true
-
-          echo "=== Düzenlenmiş yapı ==="
-          ls -la
 
       - name: Node.js Kur
         uses: actions/setup-node@v4
@@ -178,7 +160,7 @@ jobs:
 
       - name: Android Platformunu Oluştur ve Senkronize Et
         run: |
-          npm install @capacitor/android
+          npm install --no-save @capacitor/core@^6.0.0 @capacitor/android@^6.0.0 @capacitor/cli@^6.0.0
           npx cap add android
           npx cap sync android
 
